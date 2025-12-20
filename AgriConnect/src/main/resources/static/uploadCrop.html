@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Upload Crop Details</title>
+  <link href="layout/styles/layout.css" rel="stylesheet" type="text/css" media="all">
+
+  <style>
+    /* ... (Keeping your existing styles) ... */
+    body {
+      font-family: Arial, sans-serif;
+      /* Ensure this image path is correct, or the background will be white */
+      background: url('WhatsApp Image 2025-04-23 at 16.33.00_579ac260.jpg') no-repeat center center fixed;
+      background-size: cover;
+      margin: 0;
+    }
+    .form-container {
+      background: rgba(11, 10, 10, 0.5);
+      padding: 30px;
+      border-radius: 10px;
+      max-width: 600px;
+      margin: 50px auto;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    }
+    h2 { text-align: center; margin-bottom: 20px; color: white; }
+    label { display: block; margin: 15px 0 5px; font-weight: bold; color: white; }
+    input, select, textarea {
+      width: 100%; padding: 10px; margin-top: 5px;
+      border-radius: 5px; border: 1px solid #ccc; box-sizing: border-box;
+      color: black; /* Force black text for inputs */
+    }
+    button {
+      width: 100%; background-color: #FF8F2B; color: black;
+      padding: 12px; margin-top: 20px; border: none;
+      border-radius: 5px; font-size: 16px; cursor: pointer;
+    }
+    button:hover { background-color: #ff7f1b; }
+  </style>
+</head>
+<body>
+
+<div class="wrapper row1">
+  <header id="header" class="hoc clear">
+    <div id="logo" class="fl_left">
+      <h1><a href="index.html">AgriConnect</a></h1>
+      <p>Your Crop Your Price</p>
+    </div>
+    <nav id="mainav" class="fl_right">
+      <ul class="clear">
+        <li class="active"><a href="index.html">Home</a></li>
+        <li><a href="#">About</a></li>
+
+        <li id="nav-search-bids" style="display: none;"><a href="searchOpenBit.html">Search Open Bids</a></li>
+        <li id="nav-upload-crop" style="display: none;"><a href="uploadCrop.html">Upload Crop</a></li>
+
+        <li><a href="gallery.html">Gallery</a></li>
+        <li><a href="contect.html">Contact</a></li>
+
+        <li id="nav-logout" style="display: none;"><a href="#">Logout</a></li>
+      </ul>
+    </nav>
+  </header>
+</div>
+
+<div class="form-container">
+  <h2>Upload Crop Details</h2>
+
+  <form id="uploadCropForm">
+
+    <label for="state">Select State:</label>
+    <select id="state" name="state" required onchange="populateDistricts()">
+      <option value="">--Select State--</option>
+      <option value="Maharashtra">Maharashtra</option>
+      <option value="Karnataka">Karnataka</option>
+      <option value="Madhya Pradesh">Madhya Pradesh</option>
+      <option value="Punjab">Punjab</option>
+      <option value="Gujarat">Gujarat</option>
+    </select>
+
+    <label for="district">Select District:</label>
+    <select id="district" name="district" required>
+      <option value="">--Select District--</option>
+    </select>
+
+    <label for="cropName">Crop Name:</label>
+    <input type="text" id="cropName" name="cropName" placeholder="Enter crop name" required>
+
+    <label for="cropType">Crop Type:</label>
+    <select id="cropType" name="cropType" required>
+      <option value="">--Select Crop Type--</option>
+      <option value="Vegetables">Vegetables</option>
+      <option value="Fruits">Fruits</option>
+      <option value="Grains">Grains</option>
+      <option value="Pulses">Pulses</option>
+    </select>
+
+    <label for="quantity">Quantity (kg/liters):</label>
+    <input type="number" id="quantity" name="quantity" placeholder="Enter quantity" required>
+
+    <label for="price">Price (per unit):</label>
+    <input type="number" id="price" name="price" placeholder="Enter price" required>
+
+    <label for="description">Description:</label>
+    <textarea id="description" name="description" rows="4" placeholder="Enter description" required></textarea>
+
+    <label for="cropImage">Upload Photo:</label>
+    <input type="file" id="cropImage" name="cropImage" accept="image/*" required>
+
+    <button type="submit">Submit Crop</button>
+  </form>
+</div>
+<script src="nav-manager.js"></script>
+<script>
+  // 1. District Logic
+  const districtOptions = {
+    "Maharashtra": ["Mumbai", "Pune", "Nagpur", "Nashik"],
+    "Karnataka": ["Bengaluru", "Mysuru", "Mangaluru"],
+    "Madhya Pradesh": ["Bhopal", "Indore", "Gwalior", "Jabalpur", "Ujjain"],
+    "Punjab": ["Amritsar", "Ludhiana", "Patiala"],
+    "Gujarat": ["Ahmedabad", "Surat", "Vadodara"]
+  };
+
+  function populateDistricts() {
+    const stateSelect = document.getElementById("state");
+    const districtSelect = document.getElementById("district");
+    const selectedState = stateSelect.value;
+
+    districtSelect.innerHTML = '<option value="">--Select District--</option>';
+
+    if(selectedState && districtOptions[selectedState]) {
+      districtOptions[selectedState].forEach(function(district) {
+        const option = document.createElement("option");
+        option.value = district;
+        option.text = district;
+        districtSelect.appendChild(option);
+      });
+    }
+  }
+
+  // 2. Upload Logic (The Fix)
+  document.addEventListener("DOMContentLoaded", function() {
+      const form = document.getElementById("uploadCropForm");
+
+      if (form) {
+          form.addEventListener("submit", function(event) {
+              // THIS LINE STOPS THE 405 ERROR
+              event.preventDefault();
+
+              const formData = new FormData(form);
+
+              fetch("http://localhost:9090/api/upload-crop", {
+                  method: "POST",
+                  body: formData
+              })
+              .then(response => {
+                  if (response.ok) {
+                      return response.text().then(text => {
+                          alert(text);
+                          window.location.href = "index.html";
+                      });
+                  } else {
+                      return response.text().then(text => alert("Upload Failed: " + text));
+                  }
+              })
+              .catch(error => {
+                  console.error("Error:", error);
+                  alert("Could not connect to server. Check console for details.");
+              });
+          });
+      } else {
+          console.error("ERROR: Form with id 'uploadCropForm' not found!");
+      }
+  });
+</script>
+
+</body>
+</html>

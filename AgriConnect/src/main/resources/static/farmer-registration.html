@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Farmer Registration</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: Arial, sans-serif; }
+        body {
+            display: flex; justify-content: center; align-items: center; height: 100vh;
+            background-color: #4b46413d;
+            background-image: url('WhatsApp Image 2025-04-23 at 16.33.00_c288a13b.jpg');
+            background-size: cover; background-position: center; background-repeat: no-repeat;
+        }
+        .form-box {
+            background: #4b464174; padding: 20px; border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1); width: 300px; text-align: center;
+        }
+        h2 { margin-bottom: 15px; color : white; }
+        label { display: block; text-align: left; margin: 5px 0; color : white; }
+        input { width: 100%; padding: 8px; margin: 5px 0; border: 1px solid #ccc; border-radius: 5px; }
+        button {
+            width: 100%; padding: 10px; background: #FF8F2B; color: white;
+            border: none; border-radius: 5px; cursor: pointer; margin-top: 10px;
+        }
+        button:hover { background: #ff7f1b; }
+        p { margin-top: 10px; color : white; }
+        a { color: white; text-decoration: none; }
+        a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+<div class="form-box">
+    <h2>FARMER REGISTRATION</h2>
+    <form id="registerForm">
+        <label for="name">Full Name</label>
+        <input type="text" id="name" placeholder="Full Name" required>
+
+        <label for="mobile">Mobile Number</label>
+        <input type="tel" id="mobile" placeholder="Mobile Number" required>
+
+        <label for="email">Email</label>
+        <input type="email" id="email" placeholder="Email" required>
+
+        <label for="password">Password</label>
+        <input type="password" id="password" placeholder="Password" required>
+
+        <label for="repeatpassword">Repeat Password</label>
+        <input type="password" id="repeatpassword" placeholder="Repeat Password" required>
+
+        <label for="company">Company Name (Optional)</label>
+        <input type="text" id="company" placeholder="Company Name (Optional)">
+
+        <button type="submit">Register</button>
+    </form>
+    <p>Already have an account? <a href="farmer-login.html">Login</a></p>
+</div>
+<script src="nav-manager.js"></script>
+<script src="farmer-registration.js"></script>
+</body>
+</html>

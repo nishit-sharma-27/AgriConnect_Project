@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Search Open Bids</title>
+    <link href="layout/styles/layout.css" rel="stylesheet" type="text/css" media="all">
+    <style>
+        /* Keep your existing styles */
+        body {
+            display: flex; flex-direction: column; align-items: center; min-height: 100vh;
+            background-image: url('WhatsApp Image 2025-03-12 at 16.23.43_15df7dac.jpg');
+            background-size: cover; background-position: center;
+        }
+        .form-box {
+            margin-top: 2%; background: #4b4641bd; padding: 20px;
+            border-radius: 10px; width: 90%; color: white;
+        }
+        /* Style for the Result Cards */
+        .result-container {
+            width: 90%; margin-top: 20px; display: flex; flex-wrap: wrap; gap: 20px; justify-content: center;
+        }
+        .crop-card {
+            background: rgba(255, 255, 255, 0.9); color: black;
+            width: 300px; padding: 15px; border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        .crop-card img {
+            width: 100%; height: 150px; object-fit: cover; border-radius: 5px; margin-bottom: 10px;
+        }
+        .crop-card h3 { margin: 0 0 10px 0; color: #FF8F2B; }
+        .crop-card button {
+            width: 100%; padding: 10px; background: #FF8F2B; color: white; border: none; cursor: pointer;
+        }
+    </style>
+</head>
+<body id="top">
+
+<div class="wrapper row1" style="width: 100%;">
+    <header id="header" class="hoc clear">
+        <div id="logo" class="fl_left">
+            <h1><a href="index.html">AgriConnect</a></h1>
+            <p>Your Crop Your Price</p>
+        </div>
+        <nav id="mainav" class="fl_right">
+            <ul class="clear">
+                <li class="active"><a href="index.html">Home</a></li>
+                <li><a href="#">About</a></li>
+
+                <li id="nav-search-bids" style="display: none;"><a href="searchOpenBit.html">Search Open Bids</a></li>
+                <li id="nav-upload-crop" style="display: none;"><a href="uploadCrop.html">Upload Crop</a></li>
+
+                <li><a href="gallery.html">Gallery</a></li>
+                <li><a href="contect.html">Contact</a></li>
+
+                <li id="nav-logout" style="display: none;"><a href="#">Logout</a></li>
+            </ul>
+        </nav>
+    </header>
+</div>
+
+<div class="form-box">
+    <h2>Search Open Bids</h2>
+    <form id="searchForm">
+        <div class="form-container" style="display: flex; gap: 20px; flex-wrap: wrap;">
+
+            <div style="flex: 1;">
+                <label>State</label>
+                <select id="state" style="width: 100%; padding: 8px;" onchange="populateDistricts()">
+                    <option value="">All States</option>
+                    <option value="Maharashtra">Maharashtra</option>
+                    <option value="Karnataka">Karnataka</option>
+                    <option value="Madhya Pradesh">Madhya Pradesh</option>
+                    <option value="Punjab">Punjab</option>
+                    <option value="Gujarat">Gujarat</option>
+                </select>
+            </div>
+
+            <div style="flex: 1;">
+                <label>District</label>
+                <select id="district" style="width: 100%; padding: 8px;">
+                    <option value="">All Districts</option>
+                </select>
+            </div>
+
+        </div>
+        <br>
+        <button type="submit" style="width: 100%; padding: 10px; background: #FF8F2B; color: white; border: none;">Search Bids</button>
+    </form>
+</div>
+
+<div id="resultsArea" class="result-container">
+    <h3 style="color: white;">Loading crops...</h3>
+</div>
+
+<script>
+    const districtOptions = {
+        "Maharashtra": ["Mumbai", "Pune", "Nagpur", "Nashik"],
+        "Karnataka": ["Bengaluru", "Mysuru", "Hubballi"],
+        "Madhya Pradesh": ["Bhopal", "Indore", "Gwalior", "Ujjain"],
+        "Punjab": ["Amritsar", "Ludhiana"],
+        "Gujarat": ["Ahmedabad", "Surat"]
+    };
+    function populateDistricts() {
+        const stateSelect = document.getElementById("state");
+        const districtSelect = document.getElementById("district");
+        const selectedState = stateSelect.value;
+        districtSelect.innerHTML = '<option value="">All Districts</option>';
+        if(selectedState && districtOptions[selectedState]) {
+            districtOptions[selectedState].forEach(dist => {
+                const opt = document.createElement("option");
+                opt.value = dist;
+                opt.text = dist;
+                districtSelect.appendChild(opt);
+            });
+        }
+    }
+</script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const resultsArea = document.getElementById("resultsArea");
+        const searchForm = document.getElementById("searchForm");
+
+        // Function to load data from Java Backend
+        function loadCrops(state = "", district = "") {
+            let url = "http://localhost:9090/api/search-crops";
+
+            // Add filters if selected
+            if (state && district) {
+                url += `?state=${state}&district=${district}`;
+            }
+
+            fetch(url)
+            .then(response => response.json())
+            .then(crops => {
+                resultsArea.innerHTML = ""; // Clear "Loading..." text
+
+                if (crops.length === 0) {
+                    resultsArea.innerHTML = "<h3 style='color: white;'>No crops found.</h3>";
+                    return;
+                }
+
+                // Loop through each crop and create a card
+                crops.forEach(crop => {
+                    const card = `
+                        <div class="crop-card">
+                            <img src="${crop.imageFileName ? '/uploads/' + crop.imageFileName : 'https://via.placeholder.com/300'}" alt="Crop Image">
+
+                            <h3>${crop.cropName} (${crop.cropType})</h3>
+                            <p><strong>Price:</strong> ₹${crop.price}</p>
+                            <p><strong>Qty:</strong> ${crop.quantity} kg</p>
+                            <p><strong>Loc:</strong> ${crop.district}, ${crop.state}</p>
+                            <p style="font-size: small; color: #555;">${crop.description}</p>
+                            <button onclick="alert('Bid placed for ${crop.cropName}!')">Place Bid</button>
+                        </div>
+                    `;
+                    resultsArea.innerHTML += card;
+                });
+            })
+            .catch(err => {
+                console.error(err);
+                resultsArea.innerHTML = "<h3 style='color: red;'>Error loading data. Is Backend running?</h3>";
+            });
+        }
+
+        // Load all crops immediately when page opens
+        loadCrops();
+
+        // Handle Search Button
+        searchForm.addEventListener("submit", function(e) {
+            e.preventDefault();
+            const state = document.getElementById("state").value;
+            const district = document.getElementById("district").value;
+            loadCrops(state, district);
+        });
+    });
+</script>
+
+<script src="nav-manager.js"></script>
+
+</body>
+</html>
